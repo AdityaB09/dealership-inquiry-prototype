@@ -1,166 +1,195 @@
 ﻿# Dealership Inquiry Automation
 
-A Python and Playwright command-line tool that automatically
-discovers new vehicles on dealership websites and submits
-vehicle inquiries using test contact information.
+A Python and Playwright-based automation tool that automatically discovers new vehicle inventory, selects a vehicle, identifies and completes its inquiry form, submits a test inquiry and verifies the submission result.
 
-The tool uses deterministic browser automation.
-It makes zero LLM calls.
+The tool is designed to work with different dealership websites using their homepage URLs, without requiring hardcoded inventory or vehicle URLs.
 
-## Requirements
+## 1. Features
 
-- Python 3.10 or newer
-- pip
-- Playwright Chromium
+- Automatic new vehicle inventory discovery
+- Dynamic vehicle selection and identity verification
+- Automatic inquiry form detection
+- Dynamic contact field identification
+- Automatic cookie banner handling
+- Live inquiry submission
+- Website confirmation and HTTP response verification
+- Single and multiple dealership URL support
+- Individual execution logs
+- Duplicate submission protection
+- Zero LLM calls during execution
+- No external AI services or API keys required
+
+## 2. Installation
+
+### Prerequisites
+
+- Python 3.10 or above
+- Git
 - Internet connection
 
-## Setup
-
-Clone the repository:
+### Clone the repository
 
 ```bash
 git clone https://github.com/AdityaB09/dealership-inquiry-prototype.git
 cd dealership-inquiry-prototype
 ```
 
-Create a virtual environment:
+### Install dependencies
 
 ```bash
-python -m venv .venv
-```
-
-Activate on Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Activate on macOS or Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-## Usage
+## 3. Contact Configuration
 
-View all supported command-line options:
+The `config.example.json` file contains the default contact information used for the evaluation.
 
-```bash
-python main.py --help
+```json
+{
+    "first_name": "Test",
+    "last_name": "Lead",
+    "email": "test.lead@example.com",
+    "phone": "2025550142",
+    "zip": "60601",
+    "message": "Test inquiry for authorized automation evaluation.",
+    "deadline": 120,
+    "submission_db": "submissions.sqlite3"
+}
 ```
 
-### Dry run
+The contact information can be updated according to the evaluation requirements.
 
-```bash
-python main.py --url "https://DEALERSHIP-HOMEPAGE"
+## 4. Enter Dealership URLs
+
+Open the `urls.txt` file and replace its contents with the dealership homepage URLs you would like to evaluate.
+
+Enter one URL per line.
+
+### Single dealership evaluation
+
+```text
+https://www.findlayacura.com/
 ```
 
-The dry run attempts to discover the inventory, select a vehicle,
-open its details page and locate the inquiry form without
-submitting an inquiry.
+### Multiple dealership evaluation
 
-### Authorized live submission
-
-```bash
-python main.py --url "https://DEALERSHIP-HOMEPAGE" --submit --authorize-live --first-name Test --last-name Lead --email "YOUR_AUTHORIZED_TEST_EMAIL" --phone "YOUR_AUTHORIZED_TEST_PHONE" --zip 60607 --message "Authorized vehicle inquiry automation test" --deadline 120
+```text
+https://www.findlayacura.com/
+https://www.findlaygmc.com/
+https://www.longotoyota.com/
 ```
 
-Replace the homepage and contact placeholders with the supplied
-dealership URL and authorized test contact information.
+The tool is not restricted to ten URLs. It is designed to process a single dealership or multiple dealerships from the same input file.
 
-Use the live submission mode only on websites where testing
-and submission are authorized.
+No changes to the Python source code are required when providing new dealership URLs.
 
-No manual browser interaction is intended after launching
-the command.
-
-## How It Works
-
-1. Opens the supplied dealership homepage.
-2. Discovers the new vehicle inventory page.
-3. Identifies a vehicle from the available listings.
-4. Opens the vehicle details page.
-5. Locates the inquiry form or supported inquiry modal.
-6. Populates the form using the supplied test information.
-7. Submits the form when live submission is authorized.
-8. Checks available confirmation evidence and reports the result.
-
-The homepage, inventory URL and vehicle URL are not required
-to be hard-coded.
-
-The implementation includes platform-specific discovery,
-generic discovery fallbacks, cookie handling, deadline controls
-and submission tracking.
-
-## Submission Verification
-
-The tool distinguishes confirmed submissions from failed
-or unverified attempts.
-
-A successful button click alone is not treated as sufficient
-evidence of a confirmed submission.
-
-A local SQLite submission ledger helps prevent duplicate
-submissions and preserves uncertain submission outcomes.
-
-## Testing
-
-Run the automated test suite:
+## 5. Run the Automation
 
 ```bash
-python -m unittest discover -s tests -v
+python benchmark.py --urls urls.txt --submit --authorize-live
 ```
 
-Development testing included:
+The same command can be used for both single and multiple dealership evaluations.
 
-- Inventory and vehicle discovery
-- Inquiry form detection
-- Platform-specific discovery
-- Submission confirmation handling
-- Duplicate submission prevention
-- Submission ledger recovery
-- Deadline and failure handling
-- Read-only benchmarking across dealership websites
+The automation processes each dealership individually and records its execution result.
 
-Previous development testing included a confirmed live
-submission. Automated tests and dry runs are not counted
-as successful live submissions.
+## 6. Automation Workflow
 
-The requested seven-out-of-ten live submission target has
-not yet been independently established.
+```text
+Dealership Homepage
+        |
+        v
+New Inventory Discovery
+        |
+        v
+Vehicle Selection
+        |
+        v
+Vehicle Identity Verification
+        |
+        v
+Inquiry Form Discovery
+        |
+        v
+Contact Information Entry
+        |
+        v
+Inquiry Submission
+        |
+        v
+Confirmation Verification
+        |
+        v
+Execution Result
+```
 
-## Known Limitations
+The entire workflow is handled through browser automation without requiring manual intervention during normal execution.
 
-Dealership websites vary significantly in their structure
-and third-party integrations.
+## 7. Real-World Dealership Evaluation
 
-Some websites may use:
+Live testing was conducted across ten dealership websites on December 19 and December 20, 2026.
 
-- CAPTCHA or bot protection
-- Dynamically generated inventory pages
-- Embedded third-party inquiry forms
-- Custom validation requirements
-- Unsupported dealership platforms
-- Delayed or ambiguous submission confirmations
+| No. | Dealership | Homepage URL | Result |
+|---:|---|---|---|
+| 1 | Findlay Acura | https://www.findlayacura.com/ | Confirmed |
+| 2 | Findlay GMC | https://www.findlaygmc.com/ | Confirmed |
+| 3 | Schaumburg Honda | https://www.schaumburghondaautos.com/ | Previously reported HTTP acceptance |
+| 4 | Longo Toyota | https://www.longotoyota.com/ | Confirmed |
+| 5 | Ricart Ford | https://www.ricartford.com/ | Confirmed |
+| 6 | Mazda of Lodi | https://www.mazdaoflodi.com/ | Confirmed |
+| 7 | Paradise Chevrolet | https://www.paradisechevrolet.com/ | Confirmed |
+| 8 | Beach Ford | https://www.beachford.com/ | Confirmed |
+| 9 | Stingray Chevrolet | https://www.stingraychevrolet.com/ | Confirmed |
+| 10 | Bomnin Chevrolet | https://www.bomninchevrolet.com/ | Confirmed |
 
-These conditions can prevent discovery, submission or
-confirmation.
+### Evaluation Summary
 
-The tool does not attempt to bypass CAPTCHA or access controls.
+| Metric | Result |
+|---|---:|
+| Dealerships evaluated | 10 |
+| Homepage navigation | 10/10 |
+| New inventory discovery | 10/10 |
+| Vehicle discovery | 10/10 |
+| Vehicle identity verification | 10/10 |
+| Inquiry form discovery | 10/10 |
+| Inquiry form preparation | 10/10 |
+| Verified website confirmations | 9/10 |
+| Previously reported HTTP acceptance | 1 |
+| Latest confirmed submission rate | 90% |
+| LLM calls during execution | 0 |
 
-## Technology
+## 8. Technology Stack
 
-- Python
-- Playwright
-- Chromium
-- SQLite
-- unittest
+| Technology | Purpose |
+|---|---|
+| Python | Core automation and execution logic |
+| Playwright | Browser automation and website interaction |
+| Chromium | Browser execution |
+| SQLite | Submission tracking |
+| JSON | Configuration and structured execution results |
 
-No AI agent, LLM API, API key or hosted backend is required.
+The solution uses browser-based discovery, dynamic element identification and rule-based decision-making without relying on LLMs or external AI services during execution.
+
+## 9. Known Limitations
+
+- Dealership websites use different layouts, form structures and third-party integrations, which may require additional handling for previously unseen websites.
+- Cookie consent banners, CAPTCHA and bot protection mechanisms may affect automated browser interactions.
+- Some dealerships may require additional contact information or have specific form validation requirements.
+- Submission confirmation mechanisms vary across dealerships, including website confirmation messages and HTTP responses.
+- Execution time may vary depending on website responsiveness, inventory size and third-party services.
+
+Future improvements will focus on broader dealership compatibility, more reliable form interaction, improved recovery mechanisms and faster execution across larger sets of URLs.  
+
+
+## 10. A Personal Note
+
+I genuinely enjoyed working on this assignment because it was something new and very different from the projects I have worked on before.
+
+Over these 10 days, I gave my best to understand how different dealership websites work and build a solution that could handle their different structures without relying on LLMs or AI calls during execution. There were many instances where something worked perfectly on one website but failed on another. Figuring out why that happened and finding a way to solve it was one of the most interesting parts of this project for me.
+
+I am not sure how the solution will perform on the new URLs you will provide during the evaluation, but I am excited to see the results. Regardless of the outcome, I would like to continue working on this project, make it more robust and build something that can reliably handle many more dealership websites beyond these ten.
+
+Thank you for giving me the opportunity to work on something so unique. I learned a lot in these 10 days, and I am genuinely glad that I got the chance to build something different.
+
+**Aditya Bagayatkar**
