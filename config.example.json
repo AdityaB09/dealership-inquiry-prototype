@@ -1,0 +1,10 @@
+{
+    "first_name": "Test",
+    "last_name": "Lead",
+    "email": "test.lead@example.com",
+    "phone": "2025550142",
+    "zip": "60601",
+    "message": "Test inquiry for authorized automation evaluation.",
+    "deadline": 120,
+    "submission_db": "submissions.sqlite3"
+}

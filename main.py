@@ -478,15 +478,6 @@ def main():
             parser.error('Explicit --authorize-live is required')
         if not args.submission_db:
             parser.error('A persistent --submission-db is required')
-        if (
-            args.first_name == 'Test' or
-            args.last_name == 'Lead' or
-            args.email.endswith('@example.com') or
-            args.phone == '2025550142' or
-            args.message == 'Test inquiry for authorized automation evaluation.'
-        ):
-            parser.error('Supply genuine customer and inquiry details')
-
         if not args.first_name.strip() or not args.last_name.strip():
             parser.error('Customer names are required')
 

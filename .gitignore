@@ -58,3 +58,13 @@ htmlcov/
 .claude/
 credentials.json
 secrets.json
+config.json
+results/
+
+config.json
+*.sqlite3
+*.sqlite3-*
+*.bak
+results/
+.venv/
+__pycache__/
